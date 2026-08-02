@@ -31,7 +31,7 @@ class CategorySection extends StatelessWidget {
 
     final iconBoxSize = (width * 0.09).clamp(28.0, 40.0);
 
-    final iconSize = (width * 0.045).clamp(16.0, 24.0);
+    final iconSize = (width * 0.07).clamp(20.0, 24.0);
 
     final textSize = (width * 0.025).clamp(9.0, 12.0);
 
@@ -66,9 +66,9 @@ class CategorySection extends StatelessWidget {
               ),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: const Color(0xFFEAEAEA),
+                  color: selected ? const Color.fromARGB(255, 175, 199, 192) : const Color(0xFFEAEAEA),
                   width: 1,
                 ),
                 boxShadow: [
@@ -114,7 +114,7 @@ class CategorySection extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: textSize,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w900,
                       color: const Color(0xFF222222),
                     ),
                   ),

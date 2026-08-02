@@ -16,50 +16,100 @@ class ProductCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
+          borderRadius: BorderRadius.circular(12),
+          // Added a "cool, little" modern floating shadow, removed the hard border
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 12,
+              spreadRadius: -2, // Keeps the shadow tight to the card edge
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.all(6.0),
+        child: Stack(
           children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Image.network(product.image, fit: BoxFit.contain),
-                  ),
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: Icon(Icons.favorite_border, size: 18, color: Colors.grey[400]),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              product.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // Main Layout: Using min size prevents the card from ever stretching to fill the grid cell
+            Column(
+              mainAxisSize: MainAxisSize.min, // CRITICAL: Keeps the card strictly to its content
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Flexible(
-                  child: Text(
-                    '\$${product.price.toStringAsFixed(2)}',
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryGreen),
+                // Image Section
+                SizedBox(
+                  height: 85, // Slightly bumped up to balance the larger icons
+                  width: double.infinity,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8F9FA),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: Image.network(
+                            product.image,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const Center(child: Icon(Icons.image_not_supported, color: Colors.grey)),
+                          ),
+                        ),
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: Icon(
+                            Icons.favorite_border,
+                            size: 20, // Increased size
+                            color: Colors.grey.shade400,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                GestureDetector(
-                  onTap: onAddToCart,
-                  child: const Icon(Icons.add_circle, color: AppColors.accentGold, size: 22),
+                const SizedBox(height: 6),
+                // Text Section
+                Text(
+                  product.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF212121),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '\$${product.price.toStringAsFixed(2)}',
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryGreen,
+                  ),
                 ),
               ],
+            ),
+            // Bottom-Right Absolute Cart Button
+            Positioned(
+              bottom: 0,
+              right: 0,
+              child: GestureDetector(
+                onTap: onAddToCart, // Your exact logic kept
+                child: Container(
+                  padding: const EdgeInsets.all(8), // Increased padding for bigger icon
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF0F7F1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.shopping_cart_outlined,
+                    color: AppColors.primaryGreen,
+                    size: 24, // Increased size
+                  ),
+                ),
+              ),
             ),
           ],
         ),

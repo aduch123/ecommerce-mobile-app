@@ -1,3 +1,5 @@
+import 'package:ecommerce_app/features/home/presentation/widgets/promo_banner.dart';
+import 'package:ecommerce_app/features/home/presentation/widgets/summary_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,16 +51,8 @@ class HomeScreen extends ConsumerWidget {
                 },
               ),
             ),
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: SizedBox(
-                  height: 120,
-                  child: Center(
-                    child: Text('SUMMARY CARDS'),
-                  ),
-                ),
-              ),
+            SliverToBoxAdapter(
+              child: const SummarySection(),
             ),
             const SliverToBoxAdapter(
               child: Padding(
@@ -66,7 +60,7 @@ class HomeScreen extends ConsumerWidget {
                 child: SizedBox(
                   height: 150,
                   child: Center(
-                    child: Text('PROMO BANNER'),
+                    child: PromoBanner(),
                   ),
                 ),
               ),
@@ -77,7 +71,7 @@ class HomeScreen extends ConsumerWidget {
                 child: Text(
                   'Popular Products',
                   style: TextStyle(
-                    fontSize: 22,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

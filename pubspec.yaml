@@ -64,6 +64,8 @@ flutter:
 
   assets:
     - lib/features/home/assets/categories/
+    - lib/features/home/assets/summary/
+    - lib/features/home/assets/promo/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
