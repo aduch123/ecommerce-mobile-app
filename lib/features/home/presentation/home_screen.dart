@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../product_details/presentation/product_details_screen.dart';
 import '../providers/product_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/loading_state.dart';
@@ -93,7 +94,12 @@ class HomeScreen extends ConsumerWidget {
                       return ProductCard(
                         product: product,
                         onTap: () {
-                          // Product Details navigation wired once that screen exists
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProductDetailsScreen(product: product),
+                            ),
+                          );
                         },
                       );
                     },
