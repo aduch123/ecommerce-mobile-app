@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/features/cart/presentation/cart_screen.dart';
 import 'package:flutter/material.dart';
 import 'features/home/presentation/home_screen.dart';
 import 'core/theme/app_colors.dart';
@@ -14,7 +15,7 @@ class _AppShellState extends State<AppShell> {
 
   final _screens = const [
     HomeScreen(),
-    Scaffold(body: Center(child: Text('Cart (coming next)'))),
+    CartScreen(),
     Scaffold(body: Center(child: Text('Profile (coming next)'))),
   ];
 
