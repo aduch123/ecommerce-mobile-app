@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/cart_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/primary_button.dart';
+// Note: PrimaryButton is no longer used, replaced by a custom widget below
+// import '../../../core/widgets/primary_button.dart'; 
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
@@ -14,18 +15,43 @@ class CartScreen extends ConsumerWidget {
     final total = ref.watch(cartTotalProvider);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FA), // Light background behind the page
       body: SafeArea(
         child: Column(
           children: [
+            // -------------------- HEADER --------------------
             Container(
-              width: double.infinity,
-              color: AppColors.primaryGreen,
-              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-              child: Text(
-                'My Cart (${cartItems.length})',
-                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              decoration: const BoxDecoration(
+                color: AppColors.primaryGreen,
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
+                    child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Your cart', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                      Text('${cartItems.length} items', style: const TextStyle(color: Colors.white70, fontSize: 14)),
+                    ],
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle),
+                    child: const Icon(Icons.more_vert, color: Colors.white, size: 20),
+                  ),
+                ],
               ),
             ),
+
+            // -------------------- CART ITEMS --------------------
             Expanded(
               child: cartItems.isEmpty
                   ? const EmptyState(
@@ -35,26 +61,40 @@ class CartScreen extends ConsumerWidget {
                   : ListView.separated(
                       padding: const EdgeInsets.all(16),
                       itemCount: cartItems.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final item = cartItems[index];
                         return Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
+                            // Modern, subtle cool shadow
                             boxShadow: [
-                              BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2)),
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 12,
+                                spreadRadius: -2,
+                                offset: const Offset(0, 4),
+                              ),
                             ],
                           ),
                           child: Row(
                             children: [
-                              SizedBox(
-                                width: 56,
-                                height: 56,
+                              // Product Image
+                              Container(
+                                width: 80,
+                                height: 80,
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8F9FA), // Light grey background
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 child: Image.network(item.product.image, fit: BoxFit.contain),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 14),
+                              
+                              // Title & Price
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,30 +103,68 @@ class CartScreen extends ConsumerWidget {
                                       item.product.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                                     ),
-                                    const SizedBox(height: 4),
+                                    const SizedBox(height: 6),
                                     Text(
                                       '\$${item.product.price.toStringAsFixed(2)}',
-                                      style: const TextStyle(color: AppColors.primaryGreen, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryGreen),
                                     ),
                                   ],
                                 ),
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline, color: AppColors.danger),
-                                onPressed: () => ref.read(cartProvider.notifier).removeProduct(item.product.id),
-                              ),
-                              Row(
+                              
+                              // Actions (Delete & Stepper)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.remove_circle_outline, size: 20),
-                                    onPressed: () => ref.read(cartProvider.notifier).decrementQuantity(item.product.id),
+                                  // Delete Button
+                                  GestureDetector(
+                                    onTap: () => ref.read(cartProvider.notifier).removeProduct(item.product.id),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF0F7F1), // Light green background
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: const Icon(Icons.delete_outline, size: 18, color: AppColors.danger),
+                                    ),
                                   ),
-                                  Text('${item.quantity}'),
-                                  IconButton(
-                                    icon: const Icon(Icons.add_circle_outline, size: 20),
-                                    onPressed: () => ref.read(cartProvider.notifier).incrementQuantity(item.product.id),
+                                  const SizedBox(height: 8),
+                                  // Quantity Stepper Box
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      border: Border.all(color: Colors.grey.shade200),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        InkWell(
+                                          onTap: () => ref.read(cartProvider.notifier).decrementQuantity(item.product.id),
+                                          child: const Padding(
+                                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            child: Icon(Icons.remove, size: 14, color: Colors.grey),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: 20,
+                                          child: Center(
+                                            child: Text(
+                                              '${item.quantity}',
+                                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                            ),
+                                          ),
+                                        ),
+                                        InkWell(
+                                          onTap: () => ref.read(cartProvider.notifier).incrementQuantity(item.product.id),
+                                          child: const Padding(
+                                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            child: Icon(Icons.add, size: 14, color: AppColors.primaryGreen),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
@@ -96,31 +174,100 @@ class CartScreen extends ConsumerWidget {
                       },
                     ),
             ),
+
+            // -------------------- BOTTOM SECTION --------------------
             if (cartItems.isNotEmpty)
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
+                  boxShadow: [
+                    BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, -3)),
+                  ],
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                 ),
                 child: Column(
                   children: [
+                    // Promo Code Box
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF5F7F6),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                            child: const Icon(Icons.local_offer_outlined, size: 16, color: AppColors.primaryGreen),
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Have a promo code?', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                                Text('Enter code to get discount', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right, color: Colors.grey),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Total Row
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        const Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                        Text(
-                          '\$${total.toStringAsFixed(2)}',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryGreen),
+                        const Text('Total', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              '\$${total.toStringAsFixed(2)}',
+                              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primaryGreen),
+                            ),
+                            const Text(
+                              'You saved \$10.00', // Can be dynamic, mimicking the UI
+                              style: TextStyle(fontSize: 12, color: Colors.grey),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    PrimaryButton(
-                      label: 'Checkout',
-                      onPressed: () {
-                        // No real payment (out of scope) — order confirmation is Tier 2
-                      },
+                    const SizedBox(height: 16),
+
+                    // Custom Checkout Button
+                    Material(
+                      color: AppColors.primaryGreen,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        onTap: () {
+                          // Your exact original logic (No payment logic, order confirmation is Tier 2)
+                        },
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.lock_outline, color: Colors.white, size: 20),
+                              const SizedBox(width: 12),
+                              const Text('Checkout', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+                              const Spacer(),
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: const BoxDecoration(color: Color(0xFF2E5B4D), shape: BoxShape.circle), // Darker green circle
+                                child: const Icon(Icons.arrow_forward, color: Colors.white, size: 16),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
