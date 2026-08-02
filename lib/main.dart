@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/auth/presentation/login_screen.dart';
+import 'app_shell.dart';
+import 'package:flutter/gestures.dart';
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));
@@ -19,6 +21,13 @@ class MyApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.trackpad,
+        },
+      ),
       home: const AuthGate(),
     );
   }
@@ -35,7 +44,7 @@ class AuthGate extends ConsumerWidget {
       case AuthStatus.checking:
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       case AuthStatus.loggedIn:
-        return const Scaffold(body: Center(child: Text('Logged in! (Home coming next)')));
+        return const AppShell();
       default:
         return const LoginScreen();
     }
