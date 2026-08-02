@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/features/cart/presentation/cart_screen.dart';
+import 'package:ecommerce_app/features/profile/presentation/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'features/home/presentation/home_screen.dart';
 import 'core/theme/app_colors.dart';
@@ -18,7 +19,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   final _screens = const [
     HomeScreen(),
     CartScreen(),
-    Scaffold(body: Center(child: Text('Profile (coming next)'))),
+    ProfileScreen(),
   ];
 
   @override
