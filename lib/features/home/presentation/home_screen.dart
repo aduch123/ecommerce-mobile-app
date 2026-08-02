@@ -9,6 +9,7 @@ import '../../../core/widgets/empty_state.dart';
 import 'widgets/product_card.dart';
 import '../../cart/providers/cart_provider.dart';
 import 'widgets/home_header.dart';
+import 'widgets/category_section.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -24,66 +25,25 @@ class HomeScreen extends ConsumerWidget {
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
-            child: HomeHeader(
-              onSearchChanged: (value) {
-                ref.read(searchQueryProvider.notifier).state = value;
-              },
+              child: HomeHeader(
+                onSearchChanged: (value) {
+                  ref.read(searchQueryProvider.notifier).state = value;
+                },
+              ),
             ),
-          ),
             SliverToBoxAdapter(
               child: categories.when(
-                loading: () => const SizedBox.shrink(),
+                loading: () => const SizedBox(
+                  height: 100,
+                ),
                 error: (_, _) => const SizedBox.shrink(),
                 data: (items) {
-                  return LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isTablet = constraints.maxWidth >= 600;
-
-                      final categoryWidgets = [
-                        _CategoryChip(
-                          label: 'All',
-                          selected: selectedCategory == null,
-                          onTap: () {
-                            ref
-                                .read(selectedCategoryProvider.notifier)
-                                .state = null;
-                          },
-                        ),
-                        ...items.map(
-                          (cat) => _CategoryChip(
-                            label: cat,
-                            selected: selectedCategory == cat,
-                            onTap: () {
-                              ref
-                                  .read(selectedCategoryProvider.notifier)
-                                  .state = cat;
-                            },
-                          ),
-                        ),
-                      ];
-
-                      if (isTablet) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          child: Wrap(
-                            spacing: 10,
-                            runSpacing: 10,
-                            children: categoryWidgets,
-                          ),
-                        );
-                      }
-
-                      return SizedBox(
-                        height: 55,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          children: categoryWidgets,
-                        ),
-                      );
+                  return CategorySection(
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (category) {
+                      ref
+                          .read(selectedCategoryProvider.notifier)
+                          .state = category;
                     },
                   );
                 },
@@ -189,30 +149,6 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _CategoryChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _CategoryChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => onTap(),
       ),
     );
   }
