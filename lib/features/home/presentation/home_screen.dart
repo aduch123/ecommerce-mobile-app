@@ -7,6 +7,7 @@ import '../../../core/widgets/loading_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/empty_state.dart';
 import 'widgets/product_card.dart';
+import '../../cart/providers/cart_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -99,6 +100,12 @@ class HomeScreen extends ConsumerWidget {
                             MaterialPageRoute(
                               builder: (context) => ProductDetailsScreen(product: product),
                             ),
+                          );
+                        },
+                        onAddToCart: () {
+                          ref.read(cartProvider.notifier).addProduct(product);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('${product.title} added to cart'), duration: const Duration(seconds: 1)),
                           );
                         },
                       );

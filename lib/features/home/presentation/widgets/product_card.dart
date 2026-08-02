@@ -5,8 +5,9 @@ import '../../../../core/theme/app_colors.dart';
 class ProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback onTap;
+  final VoidCallback onAddToCart;
 
-  const ProductCard({super.key, required this.product, required this.onTap});
+  const ProductCard({super.key, required this.product, required this.onTap, required this.onAddToCart});
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +55,10 @@ class ProductCard extends StatelessWidget {
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryGreen),
                   ),
                 ),
-                const Icon(Icons.add_circle, color: AppColors.accentGold, size: 22),
+                GestureDetector(
+                  onTap: onAddToCart,
+                  child: const Icon(Icons.add_circle, color: AppColors.accentGold, size: 22),
+                ),
               ],
             ),
           ],

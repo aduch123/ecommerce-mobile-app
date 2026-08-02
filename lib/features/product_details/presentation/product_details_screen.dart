@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import '../../../core/models/product.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/primary_button.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../cart/providers/cart_provider.dart';
 
-class ProductDetailsScreen extends StatelessWidget {
+class ProductDetailsScreen extends ConsumerWidget {
   final Product product;
 
   const ProductDetailsScreen({super.key, required this.product});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primaryGreen,
@@ -83,7 +85,10 @@ class ProductDetailsScreen extends StatelessWidget {
             PrimaryButton(
               label: 'Add to cart',
               onPressed: () {
-                // Cart wiring next — once Cart provider exists
+                ref.read(cartProvider.notifier).addProduct(product);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${product.title} added to cart'), duration: const Duration(seconds: 1)),
+                );
               },
             ),
           ],
